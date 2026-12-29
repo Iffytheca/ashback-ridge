@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ashback Ridge</title>
+<meta name="claude:search" content="A first person hunting game in a 3D North American forest. You track elk, bison, bighorn and bears, read blood sign and tracks, and buy and upgrade rifles and shotguns at camp. Weather changes between overcast, mist, rain and snow.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#10130f;color:#ece5d5;font:14px/1.45 Georgia,serif;overflow:hidden;user-select:none}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+[hidden]{display:none!important}
+#hud div{text-shadow:0 1px 2px #000c}
+#tl,#bl,#br{position:fixed;background:linear-gradient(160deg,#141a12c4,#0c100ab0);border:1px solid #e9dcb826;border-radius:10px;box-shadow:0 6px 22px #0006,inset 0 1px 0 #fff1;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#tl{left:18px;top:16px;width:310px;padding:12px 16px 14px;border-left:3px solid #d9a95a}
+#money{font-size:30px;line-height:1.1;color:#f4d391;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#goal{font:13px/1.45 system-ui,sans-serif;color:#d9d3c2;border-top:1px solid #e9dcb826;margin-top:8px;padding-top:8px}
+#goal b{display:block;font:600 14px/1.35 system-ui,sans-serif;color:#fff;margin-bottom:2px}#goal br:first-of-type{display:none}
+#tr{position:fixed;right:18px;top:16px;text-align:center;font:600 10px/1 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d9d3c2}
+#wind{width:72px;height:72px;border-radius:50%;border:2px solid #d9a95a99;position:relative;margin:0 auto 7px;background:radial-gradient(circle,#1b2317e0,#0a0d08c0);box-shadow:0 4px 16px #0007,inset 0 0 14px #000a}
+#wind:before{content:"";position:absolute;inset:5px;border-radius:50%;background:repeating-conic-gradient(#e9dcb866 0 1.5deg,transparent 1.5deg 45deg);-webkit-mask:radial-gradient(transparent 62%,#000 63%);mask:radial-gradient(transparent 62%,#000 63%)}
+#arrow{position:absolute;left:30px;top:10px;width:8px;height:48px}
+#arrow:before{content:"";position:absolute;left:-3px;top:0;border:7px solid transparent;border-bottom:15px solid #f4d391;border-top:0}
+#arrow:after{content:"";position:absolute;left:3px;top:14px;width:2px;height:33px;background:linear-gradient(#f4d391,#f4d39133)}
+#br{right:18px;bottom:16px;text-align:right;padding:10px 18px 8px;min-width:168px;border-right:3px solid #d9a95a}
+#gunName{font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#cfc8b4}
+#ammo{font-size:36px;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums}
+#bl{left:18px;bottom:16px;width:250px;padding:10px 14px 6px;font:600 10px/1.6 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#cfc8b4}
+#stance{color:#f4d391}#pulse{letter-spacing:.08em;color:#ffab9c}
+.meter{height:8px;background:#0007;border-radius:6px;overflow:hidden;margin:3px 0 8px;box-shadow:inset 0 1px 3px #000a}.meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(#e0685a,#9b342a);transition:width .12s}.meter i#sta{background:linear-gradient(#bfd48a,#6f8a45)}
+#cross{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000}
+#scope{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,transparent 0,transparent 40vmin,#000a 40.6vmin,#000 41.5vmin)}
+#scope:before,#scope:after{content:"";position:absolute;background:#000c}
+#scope:before{left:calc(50% - 40vmin);width:80vmin;top:50%;height:1px}#scope:after{top:calc(50% - 40vmin);height:80vmin;left:50%;width:1px}
+#aim{position:fixed;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#ff2a1a;box-shadow:0 0 7px 2px #ff2a1acc;pointer-events:none}
+#aim.on{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;box-shadow:0 0 12px 4px #ff2a1a}
+#far{position:absolute;left:16px;top:6px;font:13px monospace;color:#ffb4a8;white-space:nowrap;text-shadow:0 0 3px #000}
+#binos{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 36% 50%,#000 0,#000 0,transparent 0),radial-gradient(ellipse 52vmin 46vmin at 50% 50%,transparent 0,transparent 92%,#000 100%),#0000;box-shadow:inset 0 0 18vmin 9vmin #000}
+#binos:before{content:"";position:absolute;inset:0;background:radial-gradient(circle 44vmin at calc(50% - 26vmin) 50%,#000 0,#000 100%);-webkit-mask:radial-gradient(circle 44vmin at calc(50% - 26vmin) 50%,transparent 97%,#000 100%),radial-gradient(circle 44vmin at calc(50% + 26vmin) 50%,transparent 97%,#000 100%);-webkit-mask-composite:source-in;mask:radial-gradient(circle 44vmin at calc(50% - 26vmin) 50%,transparent 97%,#000 100%),radial-gradient(circle 44vmin at calc(50% + 26vmin) 50%,transparent 97%,#000 100%);mask-composite:intersect;background:#000}
+#range{position:absolute;left:0;right:0;top:66%;text-align:center;font:16px monospace;white-space:pre}
+#msg{position:fixed;left:50%;top:14%;transform:translateX(-50%);text-align:center;background:#11160fd9;border:1px solid #e9dcb826;border-bottom:2px solid #d9a95a;padding:11px 24px;border-radius:8px;box-shadow:0 8px 28px #0007;font-family:system-ui,sans-serif;max-width:min(560px,70vw);opacity:0;transition:opacity .4s;pointer-events:none;min-width:280px}
+#prompt{position:fixed;left:50%;bottom:19%;transform:translateX(-50%);text-align:center;font-family:system-ui,sans-serif;white-space:nowrap}#prompt:not(:empty){background:#11160fcc;border:1px solid #e9dcb826;border-radius:20px;padding:7px 18px}
+#prompt i{display:block;height:3px;background:#f1cd83;margin-top:5px}
+kbd{border:1px solid #ece5d588;border-bottom-width:3px;border-radius:5px;padding:1px 7px;font:600 11px system-ui,sans-serif;background:#0008}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 25vmin #7a0d05}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6vw;background:linear-gradient(90deg,#0d100ceb,#0d100c88 45%,transparent 75%);overflow:auto}
+h1{font-size:clamp(40px,7vw,78px);letter-spacing:.06em;font-weight:400;color:#f1cd83;line-height:1.05}
+#title p{max-width:470px;margin:10px 0}
+button{font:inherit;color:#ece5d5;background:linear-gradient(#475036,#343b28);border:1px solid #e9dcb844;border-radius:7px;padding:8px 16px;cursor:pointer}
+button:hover:not(:disabled){background:#515c3f}button:disabled{opacity:.45;cursor:default}
+#start{font-size:20px;padding:13px 34px;background:linear-gradient(#b4762c,#7d4f1b);box-shadow:0 6px 20px #0008;margin-right:10px}
+#loadbar{width:300px;height:4px;background:#fff2;margin:14px 0}#load{display:block;height:100%;width:0;background:#f1cd83;transition:width .3s}
+.keys{display:grid;grid-template-columns:auto auto;gap:3px 14px;justify-content:start;font-size:13px;margin:8px 0}
+#credits{max-width:640px;font-size:12px;opacity:.85;margin-top:10px}
+.panel{position:fixed;inset:4vh 4vw;background:linear-gradient(170deg,#1b2216f5,#0e120bf7);border:1px solid #e9dcb833;border-top:3px solid #d9a95a;border-radius:12px;box-shadow:0 30px 80px #000c;font-family:system-ui,sans-serif;padding:22px;overflow:auto}
+.panel h2{font-weight:400;color:#f1cd83;margin-bottom:12px}
+.x{position:absolute;right:14px;top:14px;width:36px;height:36px;padding:0;font-size:20px}
+#shopList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{border:1px solid #e9dcb826;border-radius:10px;padding:14px;background:linear-gradient(#ffffff0a,#0005);display:flex;flex-direction:column;gap:5px}
+.card.on{border-color:#f1cd83}.card h3{font-weight:400;font-size:19px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px}.bar span{width:62px}.bar i{flex:1;height:5px;background:#fff2}.bar u{display:block;height:100%;background:#c9a15a}
+button.up{display:flex;justify-content:space-between;gap:8px;text-align:left;font-size:13px;padding:5px 9px;align-items:center}button.up small{display:block;opacity:.65;font-size:11px}button.up em{color:#f1cd83;font-style:normal}
+#mapWrap{display:flex;gap:22px;flex-wrap:wrap}#mapCv{width:min(68vh,520px);height:min(68vh,520px);border:1px solid #ece5d544}
+#journal{flex:1;min-width:250px}#journal div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ece5d522;padding:5px 0}
+select{font:inherit;background:#222;color:#eee;padding:4px}
+#pause{inset:12vh 25vw}
+#day{font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#d9d3c2}
+@media(max-width:700px){#pause{inset:6vh 4vw}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="scope"></div><div id="aim" hidden><span id="far"></span></div><div id="binos" hidden><div id="range"></div></div>
+  <div id="tl"><div id="money">$0</div><div id="day">Day 1</div><div id="goal"></div></div>
+  <div id="tr"><div id="wind"><div id="arrow"></div></div><div>Wind</div></div>
+  <div id="br"><div id="gunName"></div><div id="ammo"></div></div>
+  <div id="bl"><div id="pulse" hidden></div><div id="stance"></div>Health<div class="meter"><i id="hp"></i></div><span id="staName">Stamina</span><div class="meter"><i id="sta"></i></div></div>
+  <div id="prompt"></div><div id="msg"></div><div id="hurt"></div>
+</div>
+<div id="title">
+  <h1>ASHBACK<br>RIDGE</h1>
+  <p>Dawn in the high country. Track your game, mind the wind, take a clean shot, and earn a rifle big enough for the bear they call Old Ashback.</p>
+  <div id="loadbar"><i id="load"></i></div>
+  <div><button id="start" disabled>Loading</button><button data-blood></button> <button id="credBtn">Credits</button></div>
+  <div class="keys">
+    <span><kbd>W A S D</kbd> walk</span><span><kbd>Mouse</kbd> look</span>
+    <span><kbd>Click</kbd> shoot</span><span><kbd>Right click</kbd> or <kbd>F</kbd> aim</span>
+    <span><kbd>Shift</kbd> run, or hold breath</span><span><kbd>C</kbd> crouch</span>
+    <span><kbd>R</kbd> reload</span><span><kbd>E</kbd> tag animal, climb the stand</span>
+    <span><kbd>B</kbd> gun shop at camp</span><span><kbd>M</kbd> map and journal</span>
+    <span><kbd>H</kbd> drive back to camp</span><span><kbd>1 to 6</kbd> change gun</span>
+    <span><kbd>T</kbd> change weather</span><span><kbd>Z</kbd> binoculars</span>
+    <span><kbd>G</kbd> read tracks and blood</span><span><kbd>Q</kbd> grunt call</span>
+    <span><kbd>V</kbd> wipe the lens</span><span><kbd>X</kbd> headlamp</span><span><kbd>L</kbd> logbook</span>
+  </div>
+  <div id="credits" hidden>
+    <p><b>3D models</b> (Sketchfab, via Objaverse, CC BY 4.0, resized and animated for this game): Deer by aeonfitzgerald; deer (caribou) by konstaintin; Pig (feral hog) by BojanBabic; Heavi bear (grizzly and black bear) by nlyCGI; Italian White Wolf by SDPM Esare; Low Poly Moose by best3deu; Pronghorn by kilianmcmann; Bighorn Sheep by fromthestone; Fox Anatomy (coyote) by npbehunin; Ring Necked Pheasant by warrenblyth; Cheap Log Cabin by bilgehan.korkmaz; Pickup Truck by alban; Single Barrel Shotgun by space1213; Hunting Rifle by Charlie Tinley; Double Barrel Shotgun by Sebastian Kansik; Remington 870 Shotgun by Urpo; Mosin Nagant by Warkarma; Wild West Sniper Rifle by Matija Švaco; American Bison by sciamop; Goat by hendrikReyneke; California Bighorn Sheep specimen (horns) by uviclib; Crow by alexanders823; Arctic Hare, Northern Shoveler, Canada Goose and Ruffed Grouse by Innovation Studio; Old Hunting Tower by David06; American Alligator by Jeremy E. Grayson; Puma Gray by Novaky.</p>
+    <p><b>Plants, rocks, stumps, forest litter, props, ground textures and sky:</b> Poly Haven (CC0). <b>Trees:</b> ez-tree by Daniel Greenheck (MIT). <b>Pine needle and leaf pictures</b> are cut from Poly Haven tree scans (CC0). <b>Engine:</b> three.js (MIT), N8AO by N8python (ISC).</p>
+    <p><b>Sounds</b> (Freesound recordings via FSD50K, trimmed and levelled). CC BY: flapping Bird44k.wav by Bruceosonhadordeverdade; Igor3B.wav by be-steele; BEARGrowl_03.wav by tberger2168; BEARGrowl_01.wav by tberger2168; bird calls.flac by Corsica_S; coins floor_1.wav by aleixcm. CC0: 405Win.wav by Jon285; Sniper Shots [DOD 56706 & DOD 146324].flac by qubodup; Mossberg 500A - 1 shot and pump alt by AnthonyChan0; Shotgun Shots.flac by qubodup; Gun Version 2 with forward bolt by SuperPhat; elk.3.wav by lwdickens; elk.2.wav by lwdickens; Pig - Snort 6 - 96kHz.wav by JarredGibb; Pig - Grunt and Squeal 3 - 96kHz.wav by JarredGibb; Duck - Chasing eachother 2 - 96kHz.wav by JarredGibb; Body fall_01.wav by Adam_N; Body fall_02.wav by Adam_N; Bullet hit by coolguy244e; Autumn leaves falling on forest floor, moderate wind (loopable) by Mjeno; F8_wind leaves.mp3 by Iamgiorgio; forestwalk.wav by j1987; Footsteps_Forest_2.wav by KieranKeegan; cash register 2.wav by ToddBradley; Pulsacions del cor.wav by flosicalcat59; Crow Distant in Creek 2.wav by JustinBW; walk-mud01.wav by JanKoehl; barred_owl.wav by soundbytez; coyote1.wav by rogerforeman. CC0: Cats Fighting Amplified by Rudmer_Rotteveel (slowed); Roar.wav by waxsocks (slowed); ThunderAndRain4.wav by skiersailor; fotsteg i djupsnö 1.wav by Ryding; water splash.wav by music.boy; watersplash.WAV by Cribbler; leafpilehit.wav by j1987; Crack of branch 3.wav by Adam_N; woodpecker1a.wav by AlanCat; Frogs on river. by gerainsan; night ambience by Sevin7; Geese.wav by 16coreyn. CC BY 3.0: SNAKE.flac by qubodup (slowed); Footsteps_Water_Light_002.wav by duckduckpony; Footsteps_Water_Light_004.wav by duckduckpony; wading_water_003.wav by johonbravo; Stick breaking.m4a by TheScarlettWitch89; Effect-LeatherSqueak-004.wav by D W.</p>
+  </div>
+</div>
+<div class="panel" id="shop" hidden><button class="x" data-close title="Close">×</button><h2>Camp gun shop &nbsp;<span id="shopMoney"></span></h2><div id="shopList"></div></div>
+<div class="panel" id="map" hidden><button class="x" data-close title="Close">×</button><h2>Map and hunting journal</h2><div id="mapWrap"><canvas id="mapCv" width="520" height="520"></canvas><div id="journal"></div></div></div>
+<div class="panel" id="pause" hidden><button class="x" data-close title="Close">×</button><h2>Paused</h2>
+  <p>Picture quality <select id="qual"><option value="0">Low (faster)</option><option value="1">Medium</option><option value="2">High</option></select></p>
+  <p style="margin:14px 0">Sound <input id="volume" type="range" min="0" max="1" step=".05" value=".9"></p>
+  <p style="margin:14px 0"><button data-blood></button></p>
+  <p style="margin:0 0 14px;opacity:.8" id="saveNote">Your progress saves by itself.</p>
+  <button data-close>Back to the hunt</button>
+  <p style="margin-top:14px;opacity:.8">If the mouse will not lock, hold the left button and drag to look. Click without dragging to shoot.</p>
+</div>
+<script type="module" src="game.js"></script>
+</body></html>
